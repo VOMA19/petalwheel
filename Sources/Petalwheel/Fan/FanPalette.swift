@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 
 extension FanCategory {
-    /// Category colour from the Grove palette (light/dark dynamic).
+    /// Category colour from the Purple Glow palette (light/dark dynamic): a cool analogous family
+    /// (violet, indigo, magenta, fuchsia, periwinkle, cyan-violet, lavender) so each category stays distinct.
     var color: NSColor {
         switch self {
         case .convert: return KQPalette.ember

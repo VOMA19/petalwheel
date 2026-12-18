@@ -287,7 +287,7 @@ struct ShelfTile: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 14))
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, Color.black.opacity(0.55))
+                        .foregroundStyle(KQTheme.glassText, KQTheme.glassBase.opacity(0.7))
                 }
                 .buttonStyle(.plain)
                 .help("Remove from shelf")

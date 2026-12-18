@@ -1,15 +1,28 @@
 import AppKit
 
 /// Shared colours and fonts of the fan. The fan is dark glass in both appearances,
-/// so it uses the fixed dark variants of the Grove palette.
+/// so it uses the fixed dark variants of the Purple Glow palette.
 enum FanStyle {
-    static let accent = KQPalette.Dark.ember          // #FF9140
-    static let peel = KQPalette.Dark.peel               // #B8520E
-    static let glass = KQPalette.graphite               // #1C1916
-    static let centerDisc = KQPalette.graphiteRaised    // #26211D
+    static let accent = KQPalette.Dark.ember          // #8B5CF6
+    static let peel = KQPalette.Dark.peel               // #6D28D9
+    static let glass = KQPalette.graphite               // #0D0A14
+    static let centerDisc = KQPalette.graphiteRaised    // #1D1630
     static let ink = KQPalette.Dark.ink                 // text/icons on coloured fills
     static let text = KQPalette.Dark.text               // text on glass
     static let textSecondary = KQPalette.Dark.textSecondary
+    /// Soft glow around the active petal and the inner ring edge (#C084FC).
+    static let glow = KQPalette.Dark.glow
+    /// Thin rim light on the active petal (#E879F9).
+    static let rimLight = KQPalette.Dark.rimLight
+    /// Glass sheen, top to bottom: lavender instead of white.
+    static let sheenTop = KQPalette.Dark.haze.withAlphaComponent(0.10)
+    static let sheenBottom = KQPalette.Dark.haze.withAlphaComponent(0.02)
+    /// Hairline around resting petals, the centre disc and thumbnails.
+    static let hairline = KQPalette.Dark.haze.withAlphaComponent(0.13)
+    static let centerHairline = KQPalette.Dark.haze.withAlphaComponent(0.16)
+    static let thumbnailStroke = KQPalette.Dark.haze.withAlphaComponent(0.35)
+    static let badgeText = KQPalette.Dark.text          // on Peel #6D28D9: 7:1
+    static let badgeShadow = KQPalette.Dark.shadow.withAlphaComponent(0.45)
     /// Width of the coloured rim on the outer edge of an unhighlighted petal.
     static let rimWidth: CGFloat = 5.5
 
@@ -175,11 +188,11 @@ final class FanView: NSView {
         ctx.saveGState()
         ctx.addPath(path)
         ctx.clip(using: .evenOdd)
-        // Warm graphite tint so the glass reads well over any wallpaper, plus a soft top sheen.
+        // Violet-black tint so the glass reads well over any wallpaper, plus a soft lavender top sheen.
         ctx.setFillColor((fill ?? FanStyle.glass.withAlphaComponent(0.62)).cgColor)
         ctx.fill(rect)
         let sheen = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
-                               colors: [NSColor(white: 1, alpha: 0.11).cgColor, NSColor(white: 1, alpha: 0.02).cgColor] as CFArray,
+                               colors: [FanStyle.sheenTop.cgColor, FanStyle.sheenBottom.cgColor] as CFArray,
                                locations: [0, 1])!
         ctx.drawLinearGradient(sheen, start: CGPoint(x: rect.midX, y: rect.maxY), end: CGPoint(x: rect.midX, y: rect.minY), options: [])
         ctx.restoreGState()
@@ -200,10 +213,14 @@ final class FanView: NSView {
         let box = path.boundingBoxOfPath
         let color = FanStyle.color(for: item, tint: tint)
         if highlighted {
+            // Selective glow: a wide soft halo in the glow tone, then a tighter one in the petal's own colour.
             ctx.saveGState()
-            ctx.setShadow(offset: .zero, blur: 14, color: color.withAlphaComponent(0.55).cgColor)
+            ctx.setShadow(offset: .zero, blur: 20, color: FanStyle.glow.withAlphaComponent(0.55).cgColor)
             ctx.addPath(path)
             ctx.setFillColor(color.cgColor)
+            ctx.fillPath(using: .evenOdd)
+            ctx.setShadow(offset: .zero, blur: 7, color: color.withAlphaComponent(0.6).cgColor)
+            ctx.addPath(path)
             ctx.fillPath(using: .evenOdd)
             ctx.restoreGState()
 
@@ -215,11 +232,11 @@ final class FanView: NSView {
                                locations: [0, 1])!
             ctx.drawLinearGradient(g, start: CGPoint(x: box.midX, y: box.maxY), end: CGPoint(x: box.midX, y: box.minY), options: [])
             ctx.restoreGState()
-            strokeInside(ctx, path: path, color: NSColor(white: 1, alpha: 0.35), width: 1)
+            strokeInside(ctx, path: path, color: FanStyle.rimLight.withAlphaComponent(0.9), width: 1)
         } else {
             drawGlassFill(ctx, path: path, rect: box)
             drawRim(ctx, path: path, petal: petal, color: color)
-            strokeInside(ctx, path: path, color: NSColor(white: 1, alpha: 0.14), width: 1)
+            strokeInside(ctx, path: path, color: FanStyle.hairline, width: 1)
         }
 
         let textColor = highlighted ? FanStyle.ink : FanStyle.text
@@ -339,7 +356,18 @@ final class FanView: NSView {
         let r = layout.centerRadius
         let circle = CGPath(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r), transform: nil)
         drawGlassFill(ctx, path: circle, rect: circle.boundingBoxOfPath, fill: FanStyle.centerDisc.withAlphaComponent(0.9))
-        strokeInside(ctx, path: circle, color: NSColor(white: 1, alpha: 0.16), width: 1)
+        if highlighted != nil {
+            // Inner ring edge lights up only while a petal is active.
+            ctx.saveGState()
+            ctx.setShadow(offset: .zero, blur: 8, color: FanStyle.glow.withAlphaComponent(0.6).cgColor)
+            ctx.addPath(circle)
+            ctx.setStrokeColor(FanStyle.rimLight.withAlphaComponent(0.55).cgColor)
+            ctx.setLineWidth(1)
+            ctx.strokePath()
+            ctx.restoreGState()
+        } else {
+            strokeInside(ctx, path: circle, color: FanStyle.centerHairline, width: 1)
+        }
 
         // Thumbnail
         let thumbSide: CGFloat = message == nil ? 46 : 36
@@ -357,7 +385,7 @@ final class FanView: NSView {
             img.draw(in: thumbFrame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
             NSGraphicsContext.restoreGraphicsState()
             if !isIconThumbnail {
-                NSColor(white: 1, alpha: 0.35).setStroke()
+                FanStyle.thumbnailStroke.setStroke()
                 let b = NSBezierPath(roundedRect: thumbFrame.insetBy(dx: 0.25, dy: 0.25), xRadius: 5, yRadius: 5)
                 b.lineWidth = 0.5
                 b.stroke()
@@ -367,7 +395,7 @@ final class FanView: NSView {
         // Count badge
         if fileCount > 1 {
             let text = NSAttributedString(string: fileCount > 99 ? "99+" : "\(fileCount)",
-                                          attributes: [.font: FanStyle.rounded(10.5, .bold), .foregroundColor: NSColor.white])  // white on Peel: 4.9:1
+                                          attributes: [.font: FanStyle.rounded(10.5, .bold), .foregroundColor: FanStyle.badgeText])
             let ts = text.size()
             let h: CGFloat = 17
             let w = max(h, ts.width + 9)
@@ -377,7 +405,7 @@ final class FanView: NSView {
             let shadow = NSShadow()
             shadow.shadowBlurRadius = 3
             shadow.shadowOffset = NSSize(width: 0, height: -1)
-            shadow.shadowColor = NSColor(white: 0, alpha: 0.35)
+            shadow.shadowColor = FanStyle.badgeShadow
             shadow.set()
             FanStyle.peel.setFill()
             bp.fill()

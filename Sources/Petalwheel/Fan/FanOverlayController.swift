@@ -128,8 +128,8 @@ final class FanOverlayController: NSObject, FanPanelDelegate {
         let shadow = NSView(frame: root.bounds)
         shadow.wantsLayer = true
         shadow.layer?.shadowPath = shape
-        shadow.layer?.shadowColor = NSColor.black.cgColor
-        shadow.layer?.shadowOpacity = 0.32
+        shadow.layer?.shadowColor = KQPalette.Dark.shadow.cgColor   // deep black with a faint violet cast
+        shadow.layer?.shadowOpacity = 0.4
         shadow.layer?.shadowRadius = 12
         shadow.layer?.shadowOffset = CGSize(width: 0, height: -4)
         root.addSubview(shadow)

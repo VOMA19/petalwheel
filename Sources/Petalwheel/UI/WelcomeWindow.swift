@@ -68,7 +68,7 @@ struct WelcomeView: View {
         .padding(.top, 26)
         .padding(.bottom, 16)
         .frame(width: 560)
-        .background(ZStack { VisualEffectBackground(material: .windowBackground); KQTheme.surfaceTint.opacity(0.55) }.ignoresSafeArea())
+        .background(ZStack { VisualEffectBackground(material: .windowBackground); KQTheme.glassBase.opacity(0.55) }.ignoresSafeArea())
     }
 
     private func step(_ n: Int, title: String, detail: String?, keys: Bool = false) -> some View {
@@ -137,7 +137,7 @@ struct PetalWheelIllustration: View {
                 // Dragged file in the middle.
                 ZStack(alignment: .topTrailing) {
                     RoundedRectangle(cornerRadius: s * 0.025, style: .continuous)
-                        .fill(Color.white)
+                        .fill(KQTheme.glassText)
                         .frame(width: s * 0.17, height: s * 0.21)
                         .overlay(
                             VStack(spacing: s * 0.018) {

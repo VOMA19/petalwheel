@@ -381,22 +381,22 @@ struct CreditsView: View {
 
 /// Small Petalwheel glyph drawn in SwiftUI (used in About and Welcome): the app icon's wheel of petals.
 struct PetalwheelMark: View {
-    private static let petals: [UInt32] = [0xF07A22, 0x4F8A5B, 0xE3A72F, 0xC45A3C, 0x4A78A6, 0x3E8C86]
+    private static let petals: [NSColor] = [KQPalette.Dark.ember, KQPalette.Dark.leaf, KQPalette.Dark.honey,
+                                            KQPalette.Dark.terracotta, KQPalette.Dark.denim, KQPalette.Dark.lagoon]
 
     var body: some View {
         GeometryReader { geo in
             let s = min(geo.size.width, geo.size.height)
             ZStack {
                 RoundedRectangle(cornerRadius: s * 0.24, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(nsColor: KQPalette.rgb(0x362F29)),
-                                                  Color(nsColor: KQPalette.rgb(0x1C1916))],
+                    .fill(LinearGradient(colors: [KQTheme.glassRaised, KQTheme.glassBase],
                                          startPoint: .top, endPoint: .bottom))
                 ForEach(0..<Self.petals.count, id: \.self) { i in
                     PetalShape(index: i, count: Self.petals.count, inner: 0.17, outer: i == 0 ? 0.42 : 0.38)
-                        .fill(Color(nsColor: KQPalette.rgb(Self.petals[i])))
+                        .fill(Color(nsColor: Self.petals[i]))
                 }
                 Circle()
-                    .fill(Color(nsColor: KQPalette.rgb(0xFBF4EA)))
+                    .fill(KQTheme.glassText)
                     .frame(width: s * 0.26, height: s * 0.26)
             }
             .frame(width: s, height: s)
