@@ -540,6 +540,20 @@ v_read_qr() {
     NOTE="decoded OK"
 }
 
+v_checksum() { need_outputs 1 1 || return 1
+    local want got; want=$(shasum -a 256 "${INPUTS[0]}" | awk '{print $1}'); got=$(awk '{print $1}' "${OUTS[0]}")
+    [[ "$got" == "$want" ]] || { fail_v "hash $got, expected $want"; return 1; }
+    grep -q "  $(basename "${INPUTS[0]}")\$" "${OUTS[0]}" || { fail_v "file name missing from the .sha256 line"; return 1; }
+    [[ "$MSGS" == *"$want"* ]] || { fail_v "hash not reported"; return 1; }
+    NOTE="${want:0:12}…"; }
+
+# Round trip: the app's own QR reader must decode the generated PNG back to the text.
+v_make_qr() { need_outputs 1 1 || return 1; local o="${OUTS[0]}" msg
+    [[ "$o" == *.png ]] || { fail_v "output isn't a png"; return 1; }
+    msg=$("$BIN" --tool readQRCode "$o" 2>&1)
+    [[ "$msg" == *"$QR_TEXT"* ]] || { fail_v "decoded '$(echo "$msg" | head -1)', expected '$QR_TEXT'"; return 1; }
+    NOTE="$(sips -g pixelWidth "$o" 2>/dev/null | awk '/pixelWidth/ {print $2}') px, decodes OK"; }
+
 v_recognize_text() {
     local all="$MSGS" f
     for f in "${OUTS[@]+"${OUTS[@]}"}"; do [[ -f "$f" ]] && all+=$(cat "$f"); done
@@ -678,6 +692,9 @@ run_tools() {
     tool - tool "extractArchive tar"       ok v_extract tool extractArchive bundle.tar
     tool - tool "extractArchive tgz"       ok v_extract tool extractArchive bundle.tar.gz
     tool - tool "createArchive"            ok v_create_archive tool createArchive notes.md page.html subject.png
+    tool Q tool "checksum"                 ok v_checksum tool checksum notes.md
+    tool - tool "checksum cp1251.txt"     ok v_checksum tool checksum cp1251.txt
+    tool Q tool "generateQRCode"           ok v_make_qr tool generateQRCode qr.txt
 }
 
 # --- CLI contract -------------------------------------------------------------------
@@ -695,7 +712,7 @@ run_cli_checks() {
         record cli "--list" FAIL $((t1 - t0)) "exit $code; formats unknown to the suite: ${missing:-none}"
     fi
     # Every tool --list reports must be covered here (or be a known interactive editor).
-    local covered="compress removeMetadata cropImage frameImage removeBackground blurFaces readQRCode recognizeText createCollage createPDF mergePDF splitPDF trimMedia muteVideo changeVideoSpeed cropVideo joinVideos videoSnapshots splitVideo normalizeAudio audioChannels trimSilence audioToVideo extractArchive createArchive annotateImage adjustImage redactImage organizePDF redactVideo bleepAudio"
+    local covered="compress removeMetadata cropImage frameImage removeBackground blurFaces readQRCode recognizeText createCollage createPDF mergePDF splitPDF trimMedia muteVideo changeVideoSpeed cropVideo joinVideos videoSnapshots splitVideo normalizeAudio audioChannels trimSilence audioToVideo extractArchive createArchive annotateImage adjustImage redactImage organizePDF redactVideo bleepAudio checksum generateQRCode"
     covered+=" $FOLDER_TOOLS"
     covered+=" $ARCHIVE_TOOLS"
     missing=""; for f in $tools; do [[ " $covered " == *" $f "* ]] || missing+="$f "; done

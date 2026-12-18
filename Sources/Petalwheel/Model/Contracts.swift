@@ -92,6 +92,8 @@ enum FileTool: String, CaseIterable, Identifiable {
     case annotateImage, adjustImage, redactImage, organizePDF, redactVideo, bleepAudio
     // folders (contents of dropped folders, see FolderCatalog)
     case flattenFolder, folderReport
+    // utilities (UtilityToolsModule)
+    case checksum, generateQRCode
 
     var id: String { rawValue }
 }
@@ -176,7 +178,7 @@ protocol ToolModule {
 // MARK: - Actions
 
 enum FileAction: String, CaseIterable, Identifiable {
-    case float, airDrop, copy, copyPath, move, openTerminal
+    case float, airDrop, sendBlip, shareSheet, copy, copyPath, copyBase64, move, openTerminal, openVSCode
     var id: String { rawValue }
 }
 

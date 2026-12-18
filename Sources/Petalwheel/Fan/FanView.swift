@@ -189,7 +189,7 @@ final class FanView: NSView {
         ctx.addPath(path)
         ctx.clip(using: .evenOdd)
         // Violet-black tint so the glass reads well over any wallpaper, plus a soft lavender top sheen.
-        ctx.setFillColor((fill ?? FanStyle.glass.withAlphaComponent(0.62)).cgColor)
+        ctx.setFillColor((fill ?? FanStyle.glass.withAlphaComponent(0.74)).cgColor)
         ctx.fill(rect)
         let sheen = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
                                colors: [FanStyle.sheenTop.cgColor, FanStyle.sheenBottom.cgColor] as CFArray,
@@ -283,11 +283,11 @@ final class FanView: NSView {
         ctx.addPath(path)
         ctx.clip(using: .evenOdd)
         ctx.addPath(ring)
-        ctx.setFillColor(color.withAlphaComponent(0.92).cgColor)
+        ctx.setFillColor(color.withAlphaComponent(0.6).cgColor)   // subdued so only the active petal glows
         ctx.fillPath(using: .evenOdd)
         // Faint wash of the colour over the rest of the petal so it reads as "belonging" to its category.
         ctx.addPath(path)
-        ctx.setFillColor(color.withAlphaComponent(0.07).cgColor)
+        ctx.setFillColor(color.withAlphaComponent(0.05).cgColor)
         ctx.fillPath(using: .evenOdd)
         ctx.restoreGState()
     }
@@ -295,9 +295,12 @@ final class FanView: NSView {
     /// Caption for tool/action petals: one line if it fits at a readable size, otherwise two lines.
     private func captionLines(_ text: String, maxWidth: CGFloat, color: NSColor) -> [NSAttributedString] {
         let attrs: (CGFloat) -> [NSAttributedString.Key: Any] = { [.font: FanStyle.rounded($0, .semibold), .foregroundColor: color] }
+        // Multi-word captions keep a margin on one line, so labels like "Share & Files" wrap instead of
+        // grazing the outer arc of a petal beside the centre.
+        let oneLineWidth = text.contains(" ") ? maxWidth * 0.85 : maxWidth
         for size: CGFloat in [10.5, 10, 9.5] {
             let one = NSAttributedString(string: text, attributes: attrs(size))
-            if one.size().width <= maxWidth { return [one] }
+            if one.size().width <= oneLineWidth { return [one] }
         }
         // Long single words (e.g. Russian «Конвертировать») carry soft hyphens from the translation: break there.
         let softHyphen: Character = "\u{00AD}"
@@ -355,7 +358,7 @@ final class FanView: NSView {
         let c = center
         let r = layout.centerRadius
         let circle = CGPath(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r), transform: nil)
-        drawGlassFill(ctx, path: circle, rect: circle.boundingBoxOfPath, fill: FanStyle.centerDisc.withAlphaComponent(0.9))
+        drawGlassFill(ctx, path: circle, rect: circle.boundingBoxOfPath, fill: FanStyle.centerDisc.withAlphaComponent(0.95))
         if highlighted != nil {
             // Inner ring edge lights up only while a petal is active.
             ctx.saveGState()

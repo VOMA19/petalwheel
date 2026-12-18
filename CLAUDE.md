@@ -28,8 +28,6 @@ Reports land in `build/test-report.md` and `build/test-report.xml`. See `docs/TE
 
 ## Constraints
 
-- **Branch `theme/purple-glow` is for the visual restyle ONLY.** On this branch, do not modify `Sources/Petalwheel/Model`, `Sources/Petalwheel/App` or `Sources/Petalwheel/Engine` without explicit authorization from the user.
-
 - **Command Line Tools only, no Xcode.** Macro-based SwiftUI wrappers (`@State`, `@Observable`) don't compile. Use `ObservableObject` with `@StateObject` / `@ObservedObject`.
 - **Localization:** every user-facing string goes through `L()` / `Lp()` (`App/Localization.swift`) or a SwiftUI literal, with entries in both `Resources/en.lproj` and `Resources/ru.lproj` `Localizable.strings`. Russian plurals need `one`/`few`/`many`. `CommandLineMode.swift` is exempt (CLI stays English). Don't interpolate into SwiftUI literals; use `L()` with format args.
 - **Russian README:** `README.ru.md` mirrors `README.md`; update both.

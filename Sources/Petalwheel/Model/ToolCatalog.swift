@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 extension FileTool {
     var title: String {
@@ -41,6 +41,8 @@ extension FileTool {
         case .organizePDF: return L("Organize PDF")
         case .redactVideo: return L("Redact Video")
         case .bleepAudio: return L("Bleep")
+        case .checksum: return L("SHA-256 Checksum")
+        case .generateQRCode: return L("Make QR Code")
         }
     }
 
@@ -82,6 +84,8 @@ extension FileTool {
         case .redactImage, .redactVideo: return "eye.slash.circle"
         case .organizePDF: return "rectangle.grid.2x2"
         case .bleepAudio: return "speaker.wave.2.bubble"
+        case .checksum: return "number.square"
+        case .generateQRCode: return "qrcode"
         }
     }
 
@@ -142,6 +146,8 @@ extension FileTool {
         case .organizePDF: return format == .pdf
         case .redactVideo: return movie && ffmpeg
         case .bleepAudio: return (g == .audio || movie) && ffmpeg
+        case .checksum: return true
+        case .generateQRCode: return format == .txt
         }
     }
 
@@ -151,7 +157,7 @@ extension FileTool {
         return allCases.filter { tool in
             guard urls.count >= tool.minimumInputs else { return false }
             if tool == .createArchive { return true }
-            if tool == .compressSingle { return urls.allSatisfy { !ArchiveSupport.isDirectory($0) } }   // archives: any single file
+            if tool == .compressSingle || tool == .checksum { return urls.allSatisfy { !ArchiveSupport.isDirectory($0) } }   // any file
             return formats.allSatisfy { f in f.map(tool.accepts) ?? false }
         }
     }
@@ -166,6 +172,10 @@ extension FileAction {
         case .copyPath: return L("Copy Path")
         case .move: return L("Move To…")
         case .openTerminal: return L("Terminal")
+        case .sendBlip: return L("Send with Blip")
+        case .shareSheet: return L("Share…")
+        case .copyBase64: return L("Copy as Base64")
+        case .openVSCode: return L("VS Code")
         }
     }
 
@@ -177,6 +187,27 @@ extension FileAction {
         case .copyPath: return "link"
         case .move: return "folder"
         case .openTerminal: return "terminal"
+        case .sendBlip: return "paperplane"
+        case .shareSheet: return "square.and.arrow.up"
+        case .copyBase64: return "doc.text"
+        case .openVSCode: return "chevron.left.forwardslash.chevron.right"
+        }
+    }
+
+    static let blipBundleID = "net.blip.macos"
+    /// Blip's Share Extension (BlipShare.appex), as registered with `pluginkit`.
+    static let blipShareExtensionID = "net.blip.macos.share"
+    static let vsCodeBundleID = "com.microsoft.VSCode"
+    /// Largest file Copy as Base64 accepts; the encoded text is a third larger.
+    static let base64MaxBytes = 5 * 1024 * 1024
+
+    /// Whether the petal makes sense here: app-backed actions need the app, Base64 needs one file.
+    func isAvailable(for urls: [URL]) -> Bool {
+        switch self {
+        case .sendBlip: return NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.blipBundleID) != nil
+        case .openVSCode: return NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.vsCodeBundleID) != nil
+        case .copyBase64: return urls.count == 1 && !ArchiveSupport.isDirectory(urls[0])
+        default: return true
         }
     }
 }
@@ -215,8 +246,8 @@ extension FanCategory {
                             .blurFaces, .trimMedia, .redactVideo, .bleepAudio, .changeVideoSpeed, .cropVideo,
                             .muteVideo, .audioChannels, .organizePDF]
         case .combine: return [.createCollage, .createPDF, .mergePDF, .splitPDF, .joinVideos,
-                               .splitVideo, .audioToVideo, .createArchive, .compressSingle]
-        case .extract: return [.readQRCode, .recognizeText, .videoSnapshots, .extractArchive, .listArchive, .testArchive]
+                               .splitVideo, .audioToVideo, .createArchive, .compressSingle, .generateQRCode]
+        case .extract: return [.readQRCode, .recognizeText, .videoSnapshots, .extractArchive, .listArchive, .testArchive, .checksum]
         }
     }
 }
@@ -260,7 +291,7 @@ enum FanCatalog {
                 FanItem(kind: .tool($0), title: $0.title, symbol: $0.symbol)
             }
         case .actions:
-            return FileAction.allCases.map {
+            return FileAction.allCases.filter { $0.isAvailable(for: urls) }.map {
                 FanItem(kind: .action($0), title: $0.title, symbol: $0.symbol)
             }
         case .categories:

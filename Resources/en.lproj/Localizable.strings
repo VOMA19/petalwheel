@@ -770,3 +770,18 @@
 "Could not render the icon." = "Could not render the icon.";
 "This Mac can't read %@ images." = "This Mac can't read %@ images.";
 "Couldn't develop the RAW photo “%@”. This camera may not be supported by macOS." = "Couldn't develop the RAW photo “%@”. This camera may not be supported by macOS.";
+
+/* Share & Files: Blip, share sheet, Base64, VS Code; utility tools */
+"Send with Blip" = "Send with Blip";
+"Share…" = "Share…";
+"Copy as Base64" = "Copy as Base64";
+"VS Code" = "VS Code";
+"%@ isn't installed." = "%@ isn't installed.";
+"Choose a single file to copy as Base64." = "Choose a single file to copy as Base64.";
+"%@ is %@. Copy as Base64 is limited to files up to %@." = "%@ is %@. Copy as Base64 is limited to files up to %@.";
+"Copied %@ as Base64" = "Copied %@ as Base64";
+"SHA-256 Checksum" = "SHA-256 Checksum";
+"Make QR Code" = "Make QR Code";
+"%@ is empty." = "%@ is empty.";
+"%@ is too long for a QR code (limit: %d bytes)." = "%@ is too long for a QR code (limit: %d bytes).";
+"Couldn't create the QR code." = "Couldn't create the QR code.";

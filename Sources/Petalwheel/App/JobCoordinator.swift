@@ -17,7 +17,7 @@ final class JobCoordinator {
         RawImageEngine(), IconEngine(), DataFormatEngine(), SubtitleASSEngine(), FB2Engine(),   // New formats: ahead of the generic engines
         ImageEngine(), MediaEngine(), DocumentEngine(), SpreadsheetEngine(), SubtitleEngine(), ArchiveEngine(), EpubEngine(), OfficeEngine(), IWorkEngine(),
     ]
-    private let toolModules: [ToolModule] = [ImageToolsModule(), MediaToolsModule(), ArchiveToolsModule(), FolderToolsModule()]
+    private let toolModules: [ToolModule] = [ImageToolsModule(), MediaToolsModule(), ArchiveToolsModule(), FolderToolsModule(), UtilityToolsModule()]
     private let actions = ActionPerformer()
 
     /// Tools that consume all inputs at once and produce a single result.

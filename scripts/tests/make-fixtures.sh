@@ -132,6 +132,7 @@ HTML
     make_fixture deck.pptx   python3 -I "$HERE/make-pptx.py" "$FIX/deck.pptx"
     printf '%s\r\nВторая строка в кодировке Windows-1251.\r\n' "$CYR" | iconv -f UTF-8 -t WINDOWS-1251 > "$FIX/cp1251.txt"
     [[ -s "$FIX/cp1251.txt" ]] && fixture_ok cp1251.txt || fixture_fail cp1251.txt "iconv failed"
+    printf '%s\n' "$QR_TEXT" > "$FIX/qr.txt" && fixture_ok qr.txt
 }
 
 # Produce a fixture with the app itself (e.g. csv → xlsx, md → epub). APP_FIXTURE SOURCE TARGET_EXT NAME

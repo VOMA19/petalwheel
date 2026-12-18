@@ -801,3 +801,18 @@
 "Could not render the icon." = "Не удалось нарисовать значок.";
 "This Mac can't read %@ images." = "Этот Mac не умеет читать изображения %@.";
 "Couldn't develop the RAW photo “%@”. This camera may not be supported by macOS." = "Не удалось проявить RAW-снимок «%@». Возможно, macOS не поддерживает эту камеру.";
+
+/* Share & Files: Blip, share sheet, Base64, VS Code; utility tools */
+"Send with Blip" = "Отправить через Blip";
+"Share…" = "Поделиться…";
+"Copy as Base64" = "Копировать как Base64";
+"VS Code" = "VS Code";
+"%@ isn't installed." = "%@ не установлено.";
+"Choose a single file to copy as Base64." = "Выберите один файл, чтобы скопировать его как Base64.";
+"%@ is %@. Copy as Base64 is limited to files up to %@." = "Размер %@: %@. Копировать как Base64 можно файлы размером до %@.";
+"Copied %@ as Base64" = "%@ скопирован как Base64";
+"SHA-256 Checksum" = "Контрольная сумма SHA-256";
+"Make QR Code" = "Создать QR-код";
+"%@ is empty." = "%@ пуст.";
+"%@ is too long for a QR code (limit: %d bytes)." = "%@ слишком длинный для QR-кода (максимум %d байт).";
+"Couldn't create the QR code." = "Не удалось создать QR-код.";

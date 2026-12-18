@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// The "Purple Glow" palette: a violet accent plus a cool analogous family of category colours
-/// (violet, indigo, magenta, fuchsia, periwinkle, cyan-violet, lavender) on dark glass.
+/// (violet, indigo, magenta, fuchsia, periwinkle, blue periwinkle, lavender) on dark glass.
 /// Every colour is a light/dark pair resolved by the current appearance. Petalwheel's own windows force
 /// Dark Aqua (see `KQWindowing.darkGlass`); the light halves are cool neutrals for anything that follows the system.
 /// The slot names (ember, leaf, honey…) are kept from the old Grove palette because the editors reference them.
@@ -36,8 +36,8 @@ enum KQPalette {
     static let terracotta = dynamic("terracotta", light: 0xBE185D, dark: 0xF25AB8)
     /// Periwinkle (Extract).
     static let denim = dynamic("denim", light: 0x4C63D2, dark: 0xA6B9FF)
-    /// Cyan-violet (Share & Files).
-    static let lagoon = dynamic("lagoon", light: 0x0E7490, dark: 0x5CC8F2)
+    /// Blue periwinkle (Share & Files): bluer than Indigo, deeper than Periwinkle.
+    static let lagoon = dynamic("lagoon", light: 0x3B5BC4, dark: 0x7A9CF8)
     /// Lavender (Presets).
     static let driftwood = dynamic("driftwood", light: 0x7C6BA8, dark: 0xCDBDFF)
     static let ink = dynamic("ink", light: 0x17131F, dark: 0xF5F3FF)
@@ -57,7 +57,7 @@ enum KQPalette {
         static let honey = rgb(0xD45BF0)
         static let terracotta = rgb(0xF25AB8)
         static let denim = rgb(0xA6B9FF)
-        static let lagoon = rgb(0x5CC8F2)
+        static let lagoon = rgb(0x7A9CF8)
         static let driftwood = rgb(0xCDBDFF)
         static let ink = rgb(0x0D0A14)
         static let text = rgb(0xF5F3FF)

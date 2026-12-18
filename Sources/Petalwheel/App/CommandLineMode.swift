@@ -7,7 +7,7 @@ enum CommandLineMode {
         RawImageEngine(), IconEngine(), DataFormatEngine(), SubtitleASSEngine(), FB2Engine(),   // New formats: ahead of the generic engines
         ImageEngine(), MediaEngine(), DocumentEngine(), SpreadsheetEngine(), SubtitleEngine(), ArchiveEngine(), EpubEngine(), OfficeEngine(), IWorkEngine(),
     ]
-    static let toolModules: [ToolModule] = [ImageToolsModule(), MediaToolsModule(), ArchiveToolsModule()]
+    static let toolModules: [ToolModule] = [ImageToolsModule(), MediaToolsModule(), ArchiveToolsModule(), UtilityToolsModule()]
 
     /// Returns nil when the arguments don't request CLI mode.
     static func runIfRequested(_ args: [String]) -> Int32? {
